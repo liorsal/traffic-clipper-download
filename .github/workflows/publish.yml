@@ -1,0 +1,35 @@
+name: publish
+
+# Copies tested files into a release here. Each input line is
+# "<name> <sha256> <short-lived download address>".
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {required: true, type: string}
+      files: {required: true, type: string}
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      FILES: ${{ inputs.files }}
+    steps:
+      - run: |
+          set -euo pipefail
+          mkdir f && cd f
+          # Download everything first: the addresses expire.
+          while read -r name sha url; do
+            [ -n "$name" ] || continue
+            echo "::add-mask::$url"
+            curl -fsS --retry 3 -o "$name" "$url"
+            echo "$sha  $name" | sha256sum -c -
+          done <<< "$FILES"
+          gh release create "$TAG" --draft --title "$TAG" --notes "מלכודת מהירות $TAG"
+          for f in *; do gh release upload "$TAG" "$f"; done
+          gh release edit "$TAG" --draft=false --latest

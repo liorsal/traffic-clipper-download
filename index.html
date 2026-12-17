@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מלכודת מהירות — גלה הפרות תנועה בדשקאם שלך</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --border:   #2a2d3a;
+      --accent:   #4f8ef7;
+      --accent-h: #3a7be0;
+      --text:     #e8eaf0;
+      --muted:    #8890a8;
+      --green:    #34d07a;
+      --radius:   12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── NAV ── */
+    nav {
+      width: 100%;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      width: 100%;
+      max-width: 780px;
+      padding: 80px 24px 60px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(79, 142, 247, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(79, 142, 247, 0.3);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-bottom: 44px;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+
+    /* ── DOWNLOAD BUTTON ── */
+    .download-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 64px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 16px 40px;
+      border-radius: var(--radius);
+      transition: background 0.18s, transform 0.15s, box-shadow 0.18s;
+      box-shadow: 0 4px 24px rgba(79, 142, 247, 0.35);
+    }
+
+    .btn-download:hover {
+      background: var(--accent-h);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(79, 142, 247, 0.45);
+    }
+
+    .btn-download:active {
+      transform: translateY(0);
+    }
+
+    .btn-icon {
+      font-size: 1.3rem;
+    }
+
+    .version-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: none; /* shown by JS if fetch succeeds */
+    }
+
+    .version-badge.visible { display: block; }
+
+    .sys-req {
+      font-size: 0.78rem;
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    .dl-alt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .dl-alt-or {
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .btn-download-alt {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .btn-download-alt:hover {
+      background: #232733;
+      border-color: var(--accent);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+    }
+
+    .which-note {
+      margin-top: 26px;
+      max-width: 560px;
+      margin-inline: auto;
+      background: rgba(79, 142, 247, 0.08);
+      border: 1px solid rgba(79, 142, 247, 0.28);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #cdd8f0;
+      text-align: right;
+    }
+    .which-note strong { color: var(--accent); }
+
+    .smartscreen-note {
+      margin-top: 16px;
+      max-width: 560px;
+      margin-inline: auto;
+      background: rgba(255, 193, 7, 0.08);
+      border: 1px solid rgba(255, 193, 7, 0.28);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: #e8d9a8;
+      text-align: right;
+    }
+    .smartscreen-note strong { color: #ffd24a; }
+
+    /* ── beginner guide ── */
+    .guide-sub {
+      text-align: center;
+      color: var(--muted);
+      margin: -18px 0 28px;
+      font-size: 0.95rem;
+    }
+    .guide-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 18px;
+    }
+    .guide-box h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .guide-box ol, .guide-box ul {
+      margin: 0;
+      padding-inline-start: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.93rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .guide-box li::marker { color: var(--accent); font-weight: 700; }
+    .guide-box code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 8px;
+      font-size: 0.85em;
+      direction: ltr;
+      display: inline-block;
+    }
+    .guide-help { border-color: rgba(255, 193, 7, 0.28); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%;
+      max-width: 780px;
+      border: none;
+      border-top: 1px solid var(--border);
+      margin-bottom: 56px;
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      width: 100%;
+      max-width: 780px;
+      padding: 0 24px 80px;
+    }
+
+    .features h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 520px) {
+      nav { padding: 14px 20px; }
+      .hero { padding: 56px 16px 48px; }
+      .features { padding: 0 16px 64px; }
+      h1 { font-size: 2rem; }
+      .btn-download { font-size: 1rem; padding: 14px 28px; }
+    }
+
+    /* ── PASSWORD OVERLAY ── */
+    .pw-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .pw-overlay.open { display: flex; }
+
+    .pw-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 36px 32px;
+      max-width: 400px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+      animation: pop-in 0.18s ease;
+    }
+    @keyframes pop-in {
+      from { transform: scale(0.92); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .pw-box h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+    .pw-box p  { font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; }
+
+    .pw-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 12px 16px;
+      outline: none;
+      text-align: center;
+      letter-spacing: 0.08em;
+      transition: border-color 0.18s;
+      direction: ltr;
+    }
+    .pw-input:focus { border-color: var(--accent); }
+    .pw-input.shake {
+      animation: shake 0.35s ease;
+      border-color: #e05555;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-6px); }
+      80%      { transform: translateX(6px); }
+    }
+
+    .pw-error {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #e05555;
+      font-weight: 600;
+      min-height: 1.4em;
+    }
+
+    .pw-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-pw-ok {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .btn-pw-ok:hover { background: var(--accent-h); }
+    .btn-pw-cancel {
+      flex: 0 0 auto;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-pw-cancel:hover { border-color: var(--text); color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">מלכודת <span>מהירות</span></div>
+  </nav>
+
+  <section class="hero">
+    <div class="badge">התקנה למחשב Windows</div>
+    <h1>מלכודת מהירות</h1>
+    <p class="hero-sub">גלה הפרות תנועה בדשקאם שלך</p>
+
+    <div class="download-wrap">
+      <a class="btn-download" id="dl-btn" href="#" download>
+        <span class="btn-icon">⬇</span> הורד — התקנה רגילה
+      </a>
+      <span class="version-badge" id="version-badge"></span>
+      <span class="sys-req">למחשב <strong>עם אינטרנט</strong> &nbsp;·&nbsp; ~650MB &nbsp;·&nbsp; Windows 10/11 64-bit</span>
+    </div>
+
+    <div class="dl-alt">
+      <span class="dl-alt-or">— או —</span>
+      <a class="btn-download btn-download-alt" id="dl-btn-offline" href="#" download>
+        <span class="btn-icon">📦</span> הורד — גרסה מנותקת (הכל כלול)
+      </a>
+      <span class="sys-req">למחשב <strong>ללא אינטרנט</strong> &nbsp;·&nbsp; ~6.6GB ב-6 קבצים &nbsp;·&nbsp; כולל את כל מודלי ה-AI</span>
+    </div>
+
+    <div class="which-note" id="offline-files" hidden>
+      <strong>הורד את כל 6 הקבצים לאותה תיקייה:</strong>
+      <ol style="margin:10px 0;padding-inline-start:22px">
+        <li><a href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/install-offline.bat" style="color:var(--accent)"><bdi>install-offline.bat</bdi></a> (קובץ ההתקנה, קטן)</li>
+        <li><a href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/TrafficClipper-Update.zip" style="color:var(--accent)"><bdi>TrafficClipper-Update.zip</bdi></a> (התוכנה, 670MB)</li>
+        <li><a href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/TrafficClipper-Models-1.zip" style="color:var(--accent)"><bdi>TrafficClipper-Models-1.zip</bdi></a> (מודלים, 1.9GB)</li>
+        <li><a href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/TrafficClipper-Models-2.zip" style="color:var(--accent)"><bdi>TrafficClipper-Models-2.zip</bdi></a> (מודלים, 1.9GB)</li>
+        <li><a href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/TrafficClipper-Models-3.zip" style="color:var(--accent)"><bdi>TrafficClipper-Models-3.zip</bdi></a> (מודלים, 1.8GB)</li>
+        <li><a href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/TrafficClipper-Models-4.zip" style="color:var(--accent)"><bdi>TrafficClipper-Models-4.zip</bdi></a> (מודלים, 340MB)</li>
+      </ol>
+      אחרי שכולם ירדו: העבר את כולם ב-USB, ולחץ לחיצה כפולה על
+      <strong>install-offline.bat</strong>. הוא מחלץ הכל לתיקייה אחת בשם TrafficClipper.
+      <br />אם אסור להריץ אצלך קובץ bat: חלץ את כל קובצי ה-ZIP ידנית <u>לאותה תיקייה</u>.
+    </div>
+
+    <div class="dl-alt">
+      <span class="dl-alt-or">כבר מותקן אצלך? &nbsp;</span>
+      <a class="btn-download btn-download-alt" id="dl-btn-update" href="https://github.com/liorsal/traffic-clipper-download/releases/latest/download/TrafficClipper-Update.zip" download>
+        <span class="btn-icon">🔄</span> הורד עדכון בלבד (קטן ומהיר)
+      </a>
+      <span class="sys-req">~670MB במקום 6.6GB &nbsp;·&nbsp; מחלצים על התיקייה הקיימת ומאשרים החלפה &nbsp;·&nbsp; המודלים והנתונים נשארים</span>
+    </div>
+
+    <div class="which-note">
+      <strong>איזו לבחור?</strong>
+      אם למחשב שיריץ את התוכנה <u>יש אינטרנט</u> — בחר "התקנה רגילה".
+      אם הוא <u>מנותק מהאינטרנט</u> (מורידים במחשב אחר ומעבירים ב-USB) —
+      בחר "גרסה מנותקת": מורידים את כל הקבצים, מריצים את install-offline.bat ולוחצים על הקובץ
+      <strong>הפעל-מלכודת-מהירות</strong>, בלי התקנה ובלי אינטרנט.
+      <br /><strong>יש לך כבר גרסה מותקנת?</strong> אין צורך למחוק או להוריד הכל מחדש —
+      "עדכון בלבד" מחליף רק את התוכנה: מחלצים את קובץ העדכון <u>לתוך התיקייה הקיימת</u>,
+      מאשרים החלפה של כל הקבצים, וזהו. הוראות מלאות גם בקובץ
+      <strong>איך-מעדכנים.txt</strong> שבתוך התיקייה.
+    </div>
+
+    <div class="smartscreen-note">
+      <strong>⚠️ אם Windows מציג "Windows protected your PC":</strong>
+      זה תקין (התוכנה לא חתומה דיגיטלית) —
+      לחץ <strong>"More info"</strong> ואז <strong>"Run anyway"</strong>.
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="features">
+    <h2>מה האפליקציה עושה?</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="feature-icon">🎬</span>
+        <h3>זיהוי אוטומטי של הפרות תנועה</h3>
+        <p>סורקת את סרטוני הדשקאם שלך ומזהה אירועי הפרת חוק תנועה בצורה אוטומטית.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🚦</span>
+        <h3>תמיכה בתמרורים ישראליים</h3>
+        <p>מזהה תמרורי עצור, אין כניסה ומגבלות מהירות בהתאם לתקן הישראלי.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔍</span>
+        <h3>ממשק סקירה נוח</h3>
+        <p>תור קליפים לא-בטוחים לבדיקה ידנית — ראה בדיוק מה קרה ומתי.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="features">
+    <h2>התקנה רגילה (מחשב עם אינטרנט) — 3 שלבים</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="feature-icon">1️⃣</span>
+        <h3>התקנה</h3>
+        <p>הפעל את קובץ ההתקנה ולחץ Next עד הסוף. קיצור דרך יופיע בשולחן העבודה.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">2️⃣</span>
+        <h3>הפעלה ראשונה</h3>
+        <p>בהפעלה הראשונה התוכנה מורידה רכיבי AI (כמה דקות, פעם אחת). ייפתח חלון שחור — <strong>אל תסגור אותו</strong>. הדפדפן ייפתח לבד.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">3️⃣</span>
+        <h3>שימוש</h3>
+        <p>גרור סרטון דשקאם, לחץ "חתוך אירועים", וקבל קליפים של הפרות מוכנים לצפייה.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <section class="features guide">
+    <h2>מדריך מלא — מחשב ללא אינטרנט</h2>
+    <p class="guide-sub">
+      מיועד למי שלא מבין במחשבים. עוקבים אחרי השלבים אחד-אחד — זה הכל.
+    </p>
+
+    <div class="guide-box">
+      <h3>🖥️ במחשב שיש בו אינטרנט (שלך, של חבר — לא משנה)</h3>
+      <ol>
+        <li>לחץ למעלה על הכפתור <strong>"הורד — גרסה מנותקת (הכל כלול)"</strong>.</li>
+        <li>תיפתח רשימה של 6 קבצים. <strong>הורד את כולם</strong> (יחד ~6.6GB) וחכה שכל ההורדות יסתיימו.</li>
+        <li>חבר <strong>דיסק-און-קי</strong> (החסן נייד) עם לפחות 12GB מקום פנוי.</li>
+        <li>מצא את הקבצים שהורדת (<code>TrafficClipper-...zip</code> וגם <code>install-offline.bat</code>) בתיקיית
+            "הורדות" (Downloads), ו<strong>העתק את כולם לדיסק-און-קי</strong>
+            (קליק ימני ← העתק, ואז בתוך הדיסק-און-קי: קליק ימני ← הדבק).</li>
+      </ol>
+    </div>
+
+    <div class="guide-box">
+      <h3>💻 במחשב שאין בו אינטרנט (המחשב שבו תעבדו)</h3>
+      <ol>
+        <li>חבר את הדיסק-און-קי והעתק ממנו את כל הקבצים לתיקייה חדשה על שולחן העבודה.</li>
+        <li>לחץ לחיצה כפולה על <strong>install-offline.bat</strong>.
+            חכה — החילוץ לוקח כמה דקות (הקבצים גדולים).</li>
+        <li>פתח את התיקייה <strong>TrafficClipper</strong> שנוצרה, ולחץ לחיצה כפולה על
+            <strong>"הפעל-מלכודת-מהירות"</strong>.</li>
+        <li>ייפתח <strong>חלון שחור עם טקסט</strong> — זה תקין! זה מנוע התוכנה.
+            <strong>אל תסגור אותו</strong> כל עוד אתה עובד.</li>
+        <li>אחרי כדקה ייפתח לבד <strong>דפדפן</strong> עם התוכנה. זהו — עובדים!</li>
+      </ol>
+    </div>
+
+    <div class="guide-box">
+      <h3>🎬 איך משתמשים (בכל מחשב)</h3>
+      <ol>
+        <li>גרור סרטון מהדשקאם אל התוכנה (או לחץ להעלאה).</li>
+        <li>לחץ <strong>"▶ חתוך אירועים"</strong> וחכה — התוכנה סורקת את הסרטון.</li>
+        <li>בסיום תקבל <strong>קליפים קצרים</strong> של החשדות להפרות — לחץ על כל אחד כדי לצפות.</li>
+      </ol>
+    </div>
+
+    <div class="guide-box guide-help">
+      <h3>❓ משהו לא עובד?</h3>
+      <ul>
+        <li><strong>"Windows protected your PC"</strong> — לחץ More info ואז Run anyway.</li>
+        <li><strong>סגרת את החלון השחור בטעות</strong> — פשוט לחץ שוב על "הפעל-מלכודת-מהירות".</li>
+        <li><strong>הדפדפן לא נפתח</strong> — פתח דפדפן בעצמך והקלד בכתובת:
+            <code>127.0.0.1:7860</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 מלכודת מהירות &nbsp;·&nbsp; כל הזכויות שמורות
+  </footer>
+
+  <!-- Password overlay -->
+  <div class="pw-overlay" id="pw-overlay" role="dialog" aria-modal="true">
+    <div class="pw-box">
+      <h2>🔒 הורדה מוגנת</h2>
+      <p>הכנס סיסמה להמשך ההורדה</p>
+      <input class="pw-input" id="pw-input" type="password"
+             placeholder="סיסמה" autocomplete="off" />
+      <div class="pw-error" id="pw-error"></div>
+      <div class="pw-actions">
+        <button class="btn-pw-ok" id="pw-ok">אישור</button>
+        <button class="btn-pw-cancel" id="pw-cancel">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var base = "https://github.com/liorsal/traffic-clipper-download/releases/latest/download/";
+      var SETUP_URL   = base + "TrafficClipper-Setup.exe";
+
+      // SHA-256 of the access password (computed offline; the plaintext is
+      // intentionally NOT in source). Client-side gate only — a light speed
+      // bump, not real security.
+      var HASH = "e4fa42156bbbe3081c9055a7ce10e8811c84bd60d29989a0ddf9bd3d59fb332e";
+
+      async function sha256(str) {
+        var buf = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(str)
+        );
+        return Array.from(new Uint8Array(buf))
+          .map(function (b) { return b.toString(16).padStart(2, "0"); })
+          .join("");
+      }
+
+      var dlBtn   = document.getElementById("dl-btn");
+      var dlBtnOffline = document.getElementById("dl-btn-offline");
+      var overlay = document.getElementById("pw-overlay");
+      var input   = document.getElementById("pw-input");
+      var errorEl = document.getElementById("pw-error");
+      var okBtn   = document.getElementById("pw-ok");
+      var cancelBtn = document.getElementById("pw-cancel");
+
+      // Which download the password gate should trigger on success.
+      var pendingUrl = SETUP_URL;
+      var pendingName = "TrafficClipper-Setup.exe";
+
+      function openGate(url, name) {
+        pendingUrl = url;
+        pendingName = name;
+        errorEl.textContent = "";
+        input.value = "";
+        input.classList.remove("shake");
+        overlay.classList.add("open");
+        setTimeout(function () { input.focus(); }, 80);
+      }
+
+      dlBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        openGate(SETUP_URL, "TrafficClipper-Setup.exe");
+      });
+      dlBtnOffline.addEventListener("click", function (e) {
+        e.preventDefault();
+        openGate(null, null);   // null = show the offline file list
+      });
+
+      function tryPassword() {
+        var val = input.value;
+        sha256(val).then(function (h) {
+          if (h === HASH) {
+            overlay.classList.remove("open");
+            if (!pendingUrl) {
+              var box = document.getElementById("offline-files");
+              box.hidden = false;
+              box.scrollIntoView({ behavior: "smooth", block: "center" });
+              return;
+            }
+            // Trigger the actual download
+            var a = document.createElement("a");
+            a.href = pendingUrl;
+            a.download = pendingName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          } else {
+            errorEl.textContent = "תביא את המייל קודם ואז תקבל את התוכנה !!!";
+            input.classList.remove("shake");
+            void input.offsetWidth; // reflow to restart animation
+            input.classList.add("shake");
+            input.select();
+          }
+        });
+      }
+
+      okBtn.addEventListener("click", tryPassword);
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") tryPassword();
+        if (e.key === "Escape") overlay.classList.remove("open");
+      });
+      cancelBtn.addEventListener("click", function () {
+        overlay.classList.remove("open");
+      });
+      // Click outside box → close
+      overlay.addEventListener("click", function (e) {
+        if (e.target === overlay) overlay.classList.remove("open");
+      });
+
+      // Fetch version badge
+      fetch("version.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data && data.version) {
+            var el = document.getElementById("version-badge");
+            el.textContent = "גרסה v" + data.version;
+            el.classList.add("visible");
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
